@@ -10,15 +10,14 @@ services:
     environment:
       JUPYTER_TOKEN: ${JUPYTER_TOKEN:-datastack}
       GRANT_SUDO: "yes"
+      CHOWN_HOME: "yes"
+      CHOWN_HOME_OPTS: "-R"
     user: root
     volumes:
       - ./notebooks:/home/jovyan/work
-      - jupyter_data:/home/jovyan/.local
     deploy:
       resources:
         limits:
           memory: 2G
     restart: unless-stopped
 
-volumes:
-  jupyter_data:

@@ -12,12 +12,20 @@ models:
 
   - name: dim_customers
     description: Customer dimension with lifetime metrics
+    tests:
+      - dbt_expectations.expect_table_row_count_to_be_between:
+          min_value: 10
+          max_value: 1000
     columns:
       - name: customer_id
         description: Primary key
         tests:
           - unique
           - not_null
+      - name: total_spent
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
 
   - name: mart_revenue_daily
     description: Daily revenue summary

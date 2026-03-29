@@ -12,6 +12,8 @@ models:
       - name: email
         tests:
           - unique
+          - dbt_expectations.expect_column_values_to_match_regex:
+              regex: "^[a-zA-Z0-9_.+\\-]+@[a-zA-Z0-9\\-]+\\.[a-zA-Z0-9\\-.]+$"
 
   - name: stg_orders
     description: Cleaned order data
@@ -31,6 +33,11 @@ models:
         tests:
           - accepted_values:
               values: ['pending', 'shipped', 'delivered', 'cancelled']
+      - name: total_amount
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              max_value: 10000
 
   - name: stg_order_items
     description: Cleaned order line items
@@ -61,3 +68,8 @@ models:
         tests:
           - unique
           - not_null
+      - name: price
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              max_value: 1000
