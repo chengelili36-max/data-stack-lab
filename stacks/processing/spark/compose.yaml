@@ -1,0 +1,36 @@
+services:
+  spark-master:
+    image: apache/spark:3.5.4
+    container_name: ds-spark-master
+    profiles: [spark]
+    command: >
+      /opt/spark/bin/spark-class org.apache.spark.deploy.master.Master
+    environment:
+      SPARK_MASTER_HOST: ds-spark-master
+      SPARK_MASTER_PORT: 7077
+      SPARK_MASTER_WEBUI_PORT: 8080
+    ports:
+      - "127.0.0.1:${SPARK_UI_PORT:-8180}:8080"
+      - "127.0.0.1:7077:7077"
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+    restart: unless-stopped
+
+  spark-worker:
+    image: apache/spark:3.5.4
+    container_name: ds-spark-worker
+    profiles: [spark]
+    command: >
+      /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker spark://ds-spark-master:7077
+    environment:
+      SPARK_WORKER_MEMORY: 2g
+      SPARK_WORKER_CORES: 2
+    depends_on:
+      - spark-master
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+    restart: unless-stopped

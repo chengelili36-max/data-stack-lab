@@ -61,6 +61,16 @@ make clean             # Full cleanup (including volumes)
 | `openmetadata` | OpenMetadata + Elasticsearch | ~1.5GB |
 | `iceberg` | Iceberg REST Catalog | ~512MB |
 | `jupyter` | JupyterLab | ~2GB |
+| `spark` | Apache Spark (master + worker) | ~3GB |
+| `flink` | Apache Flink (jobmanager + taskmanager) | ~2GB |
+| `presto` | PrestoDB query engine | ~2GB |
+| `starrocks` | StarRocks OLAP (FE + BE) | ~4GB |
+| `debezium` | Debezium CDC (Kafka Connect) | ~1GB |
+| `lakefs` | lakeFS data versioning | ~512MB |
+| `sqlmesh` | SQLMesh (dbt alternative) | ~512MB |
+| `soda` | Soda Core data quality (CLI) | ~256MB |
+| `marquez` | Marquez lineage (API + Web) | ~768MB |
+| `evidence` | Evidence code-first BI | ~512MB |
 
 ## Port Map
 
@@ -81,6 +91,16 @@ make clean             # Full cleanup (including volumes)
 | OpenMetadata | 8585 | — |
 | Iceberg REST | 8181 | — |
 | Jupyter | 8888 | token: datastack |
+| Spark Master UI | 8180 | — |
+| Flink Dashboard | 8083 | — |
+| PrestoDB | 8084 | — |
+| StarRocks HTTP | 8030 | — |
+| StarRocks MySQL | 9030 | root / (empty) |
+| Debezium Connect | 8085 | — |
+| lakeFS | 8001 | (setup wizard) |
+| SQLMesh | 8800 | — |
+| Marquez Web | 3001 | — |
+| Evidence | 3333 | — |
 
 ## Conventions
 

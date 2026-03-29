@@ -184,6 +184,16 @@ make clean             # Full cleanup (including volumes)
 | `openmetadata` | OpenMetadata + Elasticsearch | ~1.5GB |
 | `iceberg` | Iceberg REST Catalog | ~512MB |
 | `jupyter` | JupyterLab | ~2GB |
+| `spark` | Apache Spark (master + worker) | ~3GB |
+| `flink` | Apache Flink (jobmanager + taskmanager) | ~2GB |
+| `presto` | PrestoDB query engine | ~2GB |
+| `starrocks` | StarRocks OLAP (FE + BE) | ~4GB |
+| `debezium` | Debezium CDC (Kafka Connect) | ~1GB |
+| `lakefs` | lakeFS data versioning | ~512MB |
+| `sqlmesh` | SQLMesh (dbt alternative) | ~512MB |
+| `soda` | Soda Core data quality (CLI) | ~256MB |
+| `marquez` | Marquez lineage (API + Web) | ~768MB |
+| `evidence` | Evidence code-first BI | ~512MB |
 
 ## Port Map
 
@@ -196,12 +206,22 @@ make clean             # Full cleanup (including volumes)
 | Dagster | 3000 | — |
 | ClickHouse | 8123 | default / (empty) |
 | Trino | 8090 | — |
+| PrestoDB | 8084 | — |
+| StarRocks HTTP | 8030 | — |
+| StarRocks MySQL | 9030 | root / (empty) |
 | Metabase | 3030 | (setup wizard) |
 | Superset | 8088 | admin / admin |
+| Evidence | 3333 | — |
 | Meltano | 5050 | — |
 | Kafka UI | 8081 | — |
 | Redpanda Console | 8082 | — |
+| Spark Master UI | 8180 | — |
+| Flink Dashboard | 8083 | — |
+| Debezium Connect | 8085 | — |
+| lakeFS | 8001 | (setup wizard) |
+| SQLMesh | 8800 | — |
 | OpenMetadata | 8585 | — |
+| Marquez Web | 3001 | — |
 | Iceberg REST | 8181 | — |
 | Jupyter | 8888 | token: datastack |
 
@@ -225,21 +245,36 @@ data-stack-lab/
 │   │       ├── compose.yaml + dagster.yaml + workspace.yaml
 │   │       └── code/            # Dagster-dbt code location (gRPC server)
 │   ├── transformation/
-│   │   └── dbt/
-│   │       ├── compose.yaml + Dockerfile + profiles.yml
-│   │       └── project/         # dbt project (seeds, models, macros, tests)
+│   │   ├── dbt/
+│   │   │   ├── compose.yaml + Dockerfile + profiles.yml
+│   │   │   └── project/         # dbt project (seeds, models, macros, tests)
+│   │   └── sqlmesh/compose.yaml
 │   ├── warehouse/
 │   │   ├── clickhouse/compose.yaml + init/01_create_tables.sql
-│   │   └── trino/compose.yaml + catalog/*.properties
+│   │   ├── trino/compose.yaml + catalog/*.properties
+│   │   ├── prestodb/compose.yaml + config/ + catalog/
+│   │   └── starrocks/compose.yaml (FE + BE)
 │   ├── visualization/
 │   │   ├── metabase/compose.yaml
-│   │   └── superset/compose.yaml + Dockerfile + requirements.txt
+│   │   ├── superset/compose.yaml + Dockerfile + requirements.txt
+│   │   └── evidence/compose.yaml + Dockerfile
 │   ├── ingestion/
 │   │   ├── airbyte/compose.yaml (placeholder)
 │   │   └── meltano/compose.yaml
 │   ├── streaming/
 │   │   ├── kafka/compose.yaml + producer/ (Dockerfile, producer.py)
 │   │   └── redpanda/compose.yaml
+│   ├── processing/
+│   │   ├── spark/compose.yaml (master + worker)
+│   │   └── flink/compose.yaml (jobmanager + taskmanager)
+│   ├── cdc/
+│   │   └── debezium/compose.yaml (Kafka Connect)
+│   ├── versioning/
+│   │   └── lakefs/compose.yaml
+│   ├── quality/
+│   │   └── soda/compose.yaml + Dockerfile
+│   ├── lineage/
+│   │   └── marquez/compose.yaml (API + Web)
 │   ├── catalog/
 │   │   └── openmetadata/compose.yaml  # server + elasticsearch + migrate init
 │   ├── storage/

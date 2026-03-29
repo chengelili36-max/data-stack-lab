@@ -16,13 +16,19 @@ include:
   # Transformation
   - path: stacks/transformation/dbt/compose.yaml
 
+  # Transformation (alternatives)
+  - path: stacks/transformation/sqlmesh/compose.yaml
+
   # Warehouse / OLAP
   - path: stacks/warehouse/clickhouse/compose.yaml
   - path: stacks/warehouse/trino/compose.yaml
+  - path: stacks/warehouse/prestodb/compose.yaml
+  - path: stacks/warehouse/starrocks/compose.yaml
 
   # Visualization / BI
   - path: stacks/visualization/metabase/compose.yaml
   - path: stacks/visualization/superset/compose.yaml
+  - path: stacks/visualization/evidence/compose.yaml
 
   # Ingestion / EL
   - path: stacks/ingestion/airbyte/compose.yaml
@@ -32,8 +38,24 @@ include:
   - path: stacks/streaming/kafka/compose.yaml
   - path: stacks/streaming/redpanda/compose.yaml
 
+  # Processing
+  - path: stacks/processing/spark/compose.yaml
+  - path: stacks/processing/flink/compose.yaml
+
+  # CDC
+  - path: stacks/cdc/debezium/compose.yaml
+
+  # Data Versioning
+  - path: stacks/versioning/lakefs/compose.yaml
+
   # Data Catalog
   - path: stacks/catalog/openmetadata/compose.yaml
+
+  # Data Lineage
+  - path: stacks/lineage/marquez/compose.yaml
+
+  # Data Quality
+  - path: stacks/quality/soda/compose.yaml
 
   # Data Lake / Storage
   - path: stacks/storage/iceberg/compose.yaml

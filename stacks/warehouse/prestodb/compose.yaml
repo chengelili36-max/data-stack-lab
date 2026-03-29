@@ -1,0 +1,18 @@
+services:
+  presto:
+    image: prestodb/presto:0.296
+    platform: linux/amd64
+    container_name: ds-presto
+    profiles: [presto]
+    ports:
+      - "127.0.0.1:${PRESTO_PORT:-8084}:8080"
+    volumes:
+      - ./config/config.properties:/opt/presto-server/etc/config.properties
+      - ./config/jvm.config:/opt/presto-server/etc/jvm.config
+      - ./config/node.properties:/opt/presto-server/etc/node.properties
+      - ./catalog:/opt/presto-server/etc/catalog
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+    restart: unless-stopped
