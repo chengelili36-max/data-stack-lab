@@ -1,6 +1,6 @@
 # Data Stack Lab
 
-Docker-based Modern Data Stack experimentation environment. Run 14 data tools independently or in combination.
+Docker-based Modern Data Stack experimentation environment. Run 26+ data tools independently or in combination across 15 categories.
 
 ## Architecture
 
@@ -13,12 +13,18 @@ Docker-based Modern Data Stack experimentation environment. Run 14 data tools in
 ├─────────┼───────────────────────────────────────────────────┤
 │ stacks/ │  Per-tool compose.yaml (selective via profiles)   │
 │         │  orchestration/ airflow, dagster                  │
-│         │  transformation/ dbt                              │
-│         │  warehouse/ clickhouse, trino                     │
-│         │  visualization/ metabase, superset                │
+│         │  transformation/ dbt, sqlmesh                     │
+│         │  warehouse/ clickhouse, trino, prestodb           │
+│         │  visualization/ metabase, superset, evidence      │
 │         │  ingestion/ meltano, airbyte                      │
 │         │  streaming/ kafka, redpanda                       │
+│         │  processing/ spark, flink                         │
+│         │  ai/ qdrant, mlflow, langfuse                     │
+│         │  cdc/ debezium                                    │
+│         │  versioning/ lakefs                               │
+│         │  quality/ soda                                    │
 │         │  catalog/ openmetadata                            │
+│         │  lineage/ marquez                                 │
 │         │  storage/ iceberg                                 │
 │         │  notebook/ jupyter                                │
 ├─────────┼───────────────────────────────────────────────────┤
@@ -294,6 +300,10 @@ data-stack-lab/
 │   ├── basic-analytics.env      # dagster, dbt, metabase
 │   ├── streaming-pipeline.env   # kafka, clickhouse, superset
 │   ├── full-lakehouse.env       # meltano, dbt, iceberg, trino, superset
+│   ├── batch-processing.env     # spark, iceberg, trino, jupyter
+│   ├── realtime-cdc.env         # debezium, kafka, flink, clickhouse
+│   ├── data-governance.env      # openmetadata, marquez, lakefs, soda
+│   ├── ai-ml-platform.env       # qdrant, mlflow, langfuse, jupyter
 │   └── full-stack.env           # everything
 │
 └── .claude/                     # Claude Code configuration
