@@ -88,6 +88,10 @@ services:
         condition: service_started
       airflow-init:
         condition: service_completed_successfully
+    deploy:
+      resources:
+        limits:
+          memory: 1536M
 
 volumes:
   airflow_logs:
