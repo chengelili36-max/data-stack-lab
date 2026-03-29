@@ -1,6 +1,6 @@
 services:
   iceberg-rest:
-    image: tabulario/iceberg-rest:latest
+    image: tabulario/iceberg-rest:1.6.1
     container_name: ds-iceberg-rest
     profiles: [iceberg]
     ports:

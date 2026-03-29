@@ -1,6 +1,6 @@
 services:
   metabase:
-    image: metabase/metabase:latest
+    image: metabase/metabase:v0.52.5
     container_name: ds-metabase
     profiles: [metabase]
     ports:

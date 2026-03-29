@@ -1,6 +1,6 @@
 services:
   trino:
-    image: trinodb/trino:latest
+    image: trinodb/trino:467
     container_name: ds-trino
     profiles: [trino]
     ports:

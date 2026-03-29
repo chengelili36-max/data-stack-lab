@@ -1,41 +1,52 @@
+x-dagster-common: &dagster-common
+  build:
+    context: ./code
+    dockerfile: Dockerfile
+  environment: &dagster-env
+    DAGSTER_POSTGRES_USER: ${POSTGRES_USER:-admin}
+    DAGSTER_POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-admin}
+    DAGSTER_POSTGRES_HOSTNAME: ds-postgres
+    DAGSTER_POSTGRES_DB: dagster
+    POSTGRES_USER: ${POSTGRES_USER:-admin}
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-admin}
+  volumes:
+    - ./workspace.yaml:/opt/dagster/workspace.yaml
+    - ./dagster.yaml:/opt/dagster/dagster.yaml
+  depends_on:
+    postgres:
+      condition: service_healthy
+  deploy:
+    resources:
+      limits:
+        memory: 512M
+  restart: unless-stopped
+
 services:
   dagster-webserver:
-    image: dagster/dagster-celery-k8s:latest
+    <<: *dagster-common
     container_name: ds-dagster-webserver
     profiles: [dagster]
-    entrypoint: ["dagster-webserver", "-h", "0.0.0.0", "-p", "3000"]
-    environment:
-      DAGSTER_POSTGRES_USER: ${POSTGRES_USER:-admin}
-      DAGSTER_POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-admin}
-      DAGSTER_POSTGRES_HOSTNAME: ds-postgres
-      DAGSTER_POSTGRES_DB: dagster
+    entrypoint: ["dagster-webserver", "-h", "0.0.0.0", "-p", "3000", "-w", "/opt/dagster/workspace.yaml"]
     ports:
       - "127.0.0.1:${DAGSTER_PORT:-3000}:3000"
-    volumes:
-      - ./workspace.yaml:/opt/dagster/workspace.yaml
-      - ./dagster.yaml:/opt/dagster/dagster.yaml
-    depends_on:
-      postgres:
-        condition: service_healthy
-    deploy:
-      resources:
-        limits:
-          memory: 512M
-    restart: unless-stopped
 
   dagster-daemon:
-    image: dagster/dagster-celery-k8s:latest
+    <<: *dagster-common
     container_name: ds-dagster-daemon
     profiles: [dagster]
-    entrypoint: ["dagster-daemon", "run"]
+    entrypoint: ["dagster-daemon", "run", "-w", "/opt/dagster/workspace.yaml"]
+
+  dagster-code:
+    build:
+      context: ./code
+      dockerfile: Dockerfile
+    container_name: ds-dagster-code
+    profiles: [dagster]
     environment:
-      DAGSTER_POSTGRES_USER: ${POSTGRES_USER:-admin}
-      DAGSTER_POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-admin}
-      DAGSTER_POSTGRES_HOSTNAME: ds-postgres
-      DAGSTER_POSTGRES_DB: dagster
+      <<: *dagster-env
     volumes:
-      - ./workspace.yaml:/opt/dagster/workspace.yaml
-      - ./dagster.yaml:/opt/dagster/dagster.yaml
+      - ../../transformation/dbt/project:/opt/dagster/dbt
+      - ../../transformation/dbt/profiles.yml:/opt/dagster/dbt-profiles/profiles.yml
     depends_on:
       postgres:
         condition: service_healthy

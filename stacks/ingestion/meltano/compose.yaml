@@ -1,6 +1,6 @@
 services:
   meltano:
-    image: meltano/meltano:latest
+    image: meltano/meltano:v3.5.4
     container_name: ds-meltano
     profiles: [meltano]
     ports:

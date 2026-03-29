@@ -22,7 +22,7 @@ services:
     restart: unless-stopped
 
   openmetadata-server:
-    image: openmetadata/server:latest
+    image: openmetadata/server:1.6.2
     container_name: ds-openmetadata
     profiles: [openmetadata]
     ports:

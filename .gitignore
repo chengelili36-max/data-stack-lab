@@ -1,4 +1,4 @@
-# Environment overrides
+# Environment overrides (keep .env, ignore local overrides)
 .env.local
 .env.*.local
 

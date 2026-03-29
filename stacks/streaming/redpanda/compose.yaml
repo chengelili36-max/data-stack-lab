@@ -1,6 +1,6 @@
 services:
   redpanda:
-    image: redpandadata/redpanda:latest
+    image: redpandadata/redpanda:v24.3.1
     container_name: ds-redpanda
     profiles: [redpanda]
     command:
@@ -34,7 +34,7 @@ services:
     restart: unless-stopped
 
   redpanda-console:
-    image: redpandadata/console:latest
+    image: redpandadata/console:v2.8.1
     container_name: ds-redpanda-console
     profiles: [redpanda]
     ports:

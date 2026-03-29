@@ -1,7 +1,5 @@
-# Add your Dagster code locations here
-# Example:
-# load_from:
-#   - python_file: my_project/definitions.py
-#   - grpc_server:
-#       host: user-code
-#       port: 4000
+load_from:
+  - grpc_server:
+      host: ds-dagster-code
+      port: 4000
+      location_name: datastack_analytics
