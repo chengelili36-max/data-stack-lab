@@ -187,7 +187,6 @@ make clean             # Full cleanup (including volumes)
 | `spark` | Apache Spark (master + worker) | ~3GB |
 | `flink` | Apache Flink (jobmanager + taskmanager) | ~2GB |
 | `presto` | PrestoDB query engine | ~2GB |
-| `starrocks` | StarRocks OLAP (FE + BE) | ~4GB |
 | `debezium` | Debezium CDC (Kafka Connect) | ~1GB |
 | `lakefs` | lakeFS data versioning | ~512MB |
 | `sqlmesh` | SQLMesh (dbt alternative) | ~512MB |
@@ -207,8 +206,6 @@ make clean             # Full cleanup (including volumes)
 | ClickHouse | 8123 | default / (empty) |
 | Trino | 8090 | — |
 | PrestoDB | 8084 | — |
-| StarRocks HTTP | 8030 | — |
-| StarRocks MySQL | 9030 | root / (empty) |
 | Metabase | 3030 | (setup wizard) |
 | Superset | 8088 | admin / admin |
 | Evidence | 3333 | — |
@@ -252,8 +249,7 @@ data-stack-lab/
 │   ├── warehouse/
 │   │   ├── clickhouse/compose.yaml + init/01_create_tables.sql
 │   │   ├── trino/compose.yaml + catalog/*.properties
-│   │   ├── prestodb/compose.yaml + config/ + catalog/
-│   │   └── starrocks/compose.yaml (FE + BE)
+│   │   └── prestodb/compose.yaml + config/ + catalog/
 │   ├── visualization/
 │   │   ├── metabase/compose.yaml
 │   │   ├── superset/compose.yaml + Dockerfile + requirements.txt

@@ -23,7 +23,6 @@ include:
   - path: stacks/warehouse/clickhouse/compose.yaml
   - path: stacks/warehouse/trino/compose.yaml
   - path: stacks/warehouse/prestodb/compose.yaml
-  - path: stacks/warehouse/starrocks/compose.yaml
 
   # Visualization / BI
   - path: stacks/visualization/metabase/compose.yaml

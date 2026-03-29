@@ -64,7 +64,6 @@ make clean             # Full cleanup (including volumes)
 | `spark` | Apache Spark (master + worker) | ~3GB |
 | `flink` | Apache Flink (jobmanager + taskmanager) | ~2GB |
 | `presto` | PrestoDB query engine | ~2GB |
-| `starrocks` | StarRocks OLAP (FE + BE) | ~4GB |
 | `debezium` | Debezium CDC (Kafka Connect) | ~1GB |
 | `lakefs` | lakeFS data versioning | ~512MB |
 | `sqlmesh` | SQLMesh (dbt alternative) | ~512MB |
@@ -94,8 +93,6 @@ make clean             # Full cleanup (including volumes)
 | Spark Master UI | 8180 | — |
 | Flink Dashboard | 8083 | — |
 | PrestoDB | 8084 | — |
-| StarRocks HTTP | 8030 | — |
-| StarRocks MySQL | 9030 | root / (empty) |
 | Debezium Connect | 8085 | — |
 | lakeFS | 8001 | (setup wizard) |
 | SQLMesh | 8800 | — |
