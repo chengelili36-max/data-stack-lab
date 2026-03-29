@@ -6,7 +6,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-admin}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-admin}
       POSTGRES_DB: admin
-      POSTGRES_MULTIPLE_DATABASES: airflow,dagster,metabase,superset,openmetadata
+      POSTGRES_MULTIPLE_DATABASES: airflow,dagster,metabase,superset,openmetadata,marquez
     volumes:
       - ./init-databases.sh:/docker-entrypoint-initdb.d/init-databases.sh
       - postgres_data:/var/lib/postgresql/data

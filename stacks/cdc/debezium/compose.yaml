@@ -1,6 +1,6 @@
 services:
   debezium:
-    image: debezium/connect:2.7
+    image: debezium/connect:2.7.3.Final
     container_name: ds-debezium
     profiles: [debezium]
     ports:

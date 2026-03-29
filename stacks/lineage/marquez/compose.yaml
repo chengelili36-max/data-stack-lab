@@ -6,13 +6,11 @@ services:
     ports:
       - "127.0.0.1:${MARQUEZ_API_PORT:-5001}:5000"
       - "127.0.0.1:${MARQUEZ_ADMIN_PORT:-5002}:5001"
+    volumes:
+      - ./marquez.config.yml:/usr/src/app/marquez.dev.yml
     environment:
-      MARQUEZ_CONFIG: /opt/marquez/marquez.config.yml
-      POSTGRES_HOST: ds-postgres
-      POSTGRES_PORT: 5432
-      POSTGRES_DB: admin
-      POSTGRES_USER: ${POSTGRES_USER:-admin}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-admin}
+      MARQUEZ_PORT: 5000
+      MARQUEZ_ADMIN_PORT: 5001
     depends_on:
       postgres:
         condition: service_healthy
