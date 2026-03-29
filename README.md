@@ -99,6 +99,42 @@ SELECT * FROM postgresql.marts.dim_customers;
 
 - Trino(:8090) → Iceberg REST catalog → MinIO(S3)
 - Superset(:8088)에서 `trino://trino@ds-trino:8080/iceberg` 연결 확인
+- Cross-catalog 쿼리: Trino에서 PostgreSQL + Iceberg 동시 JOIN 가능
+
+### 4. Jupyter Notebooks — 대화형 분석
+
+```bash
+docker compose --profile jupyter up -d
+# http://localhost:8888 (token: datastack)
+```
+
+3개 시나리오별 예제 노트북 포함:
+
+| Notebook | 데이터 소스 | 내용 |
+|----------|-----------|------|
+| `01-batch-analytics.ipynb` | PostgreSQL | dbt marts 쿼리, 매출 추이, Top 고객, 상품별 매출 |
+| `02-streaming-analytics.ipynb` | ClickHouse | 클릭스트림 분석, 디바이스/국가별 트래픽, 인기 페이지 |
+| `03-lakehouse-query.ipynb` | Trino/Iceberg | Iceberg 테이블 쿼리, Cross-catalog JOIN (PG + Iceberg) |
+
+커스텀 Dockerfile에 warehouse 드라이버 포함: `psycopg2`, `clickhouse-connect`, `trino`, `sqlalchemy`
+
+### 5. Dagster-dbt Orchestration
+
+```bash
+docker compose --profile dagster up -d
+# http://localhost:3000
+```
+
+dbt 모델을 Dagster asset으로 관리. `dagster-dbt` 라이브러리로 통합.
+
+```
+dagster-code (gRPC:4000) → dbt project 마운트
+dagster-webserver (:3000) → UI에서 asset materialization
+dagster-daemon → 스케줄/센서 실행
+```
+
+- `@dbt_assets` 데코레이터로 dbt 모델 자동 탐색
+- PostgreSQL 백엔드 (run/event/schedule storage)
 
 ## Make Commands
 
@@ -120,7 +156,7 @@ make clean             # 전체 정리 (볼륨 포함)
 | Profile | Description | RAM |
 |---------|-------------|-----|
 | `airflow` | Apache Airflow (webserver + scheduler + worker) | ~2GB |
-| `dagster` | Dagster (webserver + daemon) | ~1GB |
+| `dagster` | Dagster (webserver + daemon + dbt code location) | ~1.5GB |
 | `dbt` | dbt-core (postgres adapter) | ~256MB |
 | `clickhouse` | ClickHouse OLAP | ~2GB |
 | `trino` | Trino query engine | ~2GB |
@@ -170,7 +206,9 @@ data-stack-lab/
 ├── stacks/
 │   ├── orchestration/
 │   │   ├── airflow/compose.yaml
-│   │   └── dagster/compose.yaml + dagster.yaml + workspace.yaml
+│   │   └── dagster/
+│   │       ├── compose.yaml + dagster.yaml + workspace.yaml
+│   │       └── code/            # Dagster-dbt code location (gRPC server)
 │   ├── transformation/
 │   │   └── dbt/
 │   │       ├── compose.yaml + Dockerfile + profiles.yml
@@ -192,7 +230,9 @@ data-stack-lab/
 │   ├── storage/
 │   │   └── iceberg/compose.yaml
 │   └── notebook/
-│       └── jupyter/compose.yaml
+│       └── jupyter/
+│           ├── compose.yaml + Dockerfile + requirements.txt
+│           └── notebooks/       # 3 example notebooks (PG, CH, Trino)
 │
 ├── recipes/                     # Stack combination presets
 │   ├── basic-analytics.env      # dagster, dbt, metabase
@@ -214,6 +254,7 @@ data-stack-lab/
 - DB storage uses named volumes (macOS performance)
 - All services have `deploy.resources.limits.memory`
 - Healthcheck required — `depends_on: condition: service_healthy`
+- Docker image versions are pinned (no `:latest` tags)
 
 ## Adding a New Stack
 
