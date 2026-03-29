@@ -21,13 +21,16 @@ services:
           memory: 512M
     restart: unless-stopped
 
-  openmetadata-server:
+  openmetadata-migrate:
     image: openmetadata/server:1.6.2
-    container_name: ds-openmetadata
+    container_name: ds-openmetadata-migrate
     profiles: [openmetadata]
-    ports:
-      - "127.0.0.1:${OPENMETADATA_PORT:-8585}:8585"
-    environment:
+    entrypoint: >
+      /bin/bash -c "
+        /opt/openmetadata/bootstrap/openmetadata-ops.sh migrate &&
+        echo 'Migration complete'
+      "
+    environment: &openmetadata-env
       OPENMETADATA_CLUSTER_NAME: openmetadata
       DB_DRIVER_CLASS: org.postgresql.Driver
       DB_SCHEME: postgresql
@@ -44,6 +47,23 @@ services:
         condition: service_healthy
       openmetadata-elasticsearch:
         condition: service_healthy
+    restart: "no"
+
+  openmetadata-server:
+    image: openmetadata/server:1.6.2
+    container_name: ds-openmetadata
+    profiles: [openmetadata]
+    ports:
+      - "127.0.0.1:${OPENMETADATA_PORT:-8585}:8585"
+    environment:
+      <<: *openmetadata-env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      openmetadata-elasticsearch:
+        condition: service_healthy
+      openmetadata-migrate:
+        condition: service_completed_successfully
     deploy:
       resources:
         limits:
