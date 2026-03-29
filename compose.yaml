@@ -41,6 +41,11 @@ include:
   - path: stacks/processing/spark/compose.yaml
   - path: stacks/processing/flink/compose.yaml
 
+  # AI / ML
+  - path: stacks/ai/qdrant/compose.yaml
+  - path: stacks/ai/mlflow/compose.yaml
+  - path: stacks/ai/langfuse/compose.yaml
+
   # CDC
   - path: stacks/cdc/debezium/compose.yaml
 

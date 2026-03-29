@@ -6,7 +6,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-admin}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-admin}
       POSTGRES_DB: admin
-      POSTGRES_MULTIPLE_DATABASES: airflow,dagster,metabase,superset,openmetadata,marquez
+      POSTGRES_MULTIPLE_DATABASES: airflow,dagster,metabase,superset,openmetadata,marquez,langfuse
     volumes:
       - ./init-databases.sh:/docker-entrypoint-initdb.d/init-databases.sh
       - postgres_data:/var/lib/postgresql/data
@@ -73,7 +73,8 @@ services:
       /bin/sh -c "
       mc alias set local http://ds-minio:9000 $${MINIO_ROOT_USER:-minioadmin} $${MINIO_ROOT_PASSWORD:-minioadmin} &&
       mc mb local/warehouse --ignore-existing &&
-      echo 'Bucket warehouse created' &&
+      mc mb local/mlflow --ignore-existing &&
+      echo 'Buckets created (warehouse, mlflow)' &&
       exit 0
       "
     depends_on:

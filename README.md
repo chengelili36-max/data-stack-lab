@@ -184,6 +184,9 @@ make clean             # Full cleanup (including volumes)
 | `openmetadata` | OpenMetadata + Elasticsearch | ~1.5GB |
 | `iceberg` | Iceberg REST Catalog | ~512MB |
 | `jupyter` | JupyterLab | ~2GB |
+| `qdrant` | Qdrant vector database | ~2GB |
+| `mlflow` | MLflow experiment tracking + model registry | ~2GB |
+| `langfuse` | Langfuse LLM observability | ~1GB |
 | `spark` | Apache Spark (master + worker) | ~3GB |
 | `flink` | Apache Flink (jobmanager + taskmanager) | ~2GB |
 | `presto` | PrestoDB query engine | ~2GB |
@@ -212,6 +215,9 @@ make clean             # Full cleanup (including volumes)
 | Meltano | 5050 | — |
 | Kafka UI | 8081 | — |
 | Redpanda Console | 8082 | — |
+| Qdrant | 6333 | — |
+| MLflow | 5005 | — |
+| Langfuse | 3002 | (setup wizard) |
 | Spark Master UI | 8180 | — |
 | Flink Dashboard | 8083 | — |
 | Debezium Connect | 8085 | — |
@@ -260,6 +266,10 @@ data-stack-lab/
 │   ├── streaming/
 │   │   ├── kafka/compose.yaml + producer/ (Dockerfile, producer.py)
 │   │   └── redpanda/compose.yaml
+│   ├── ai/
+│   │   ├── qdrant/compose.yaml (vector database)
+│   │   ├── mlflow/compose.yaml (experiment tracking + model registry)
+│   │   └── langfuse/compose.yaml (LLM observability)
 │   ├── processing/
 │   │   ├── spark/compose.yaml (master + worker)
 │   │   └── flink/compose.yaml (jobmanager + taskmanager)
@@ -321,5 +331,64 @@ This project includes Claude Code configuration for streamlined development:
 
 ## Requirements
 
-- Docker Desktop with **8GB+ RAM** allocated (12GB+ for streaming + lakehouse)
+- Docker Desktop with **16GB+ RAM** allocated (for running multiple stacks simultaneously)
 - Docker Compose v2.20+ (for `include` directive support)
+
+---
+
+## Appendix: Modern Data Stack Landscape (2025/2026)
+
+Tools evaluated during project development. Included tools are marked with ✅, future candidates with 📋.
+
+### Included in this project (26 profiles)
+
+| Category | Tool | Status |
+|----------|------|--------|
+| **Orchestration** | Airflow, Dagster | ✅ |
+| **Transformation** | dbt, SQLMesh | ✅ |
+| **Warehouse / OLAP** | ClickHouse, Trino, PrestoDB | ✅ |
+| **Visualization / BI** | Metabase, Superset, Evidence | ✅ |
+| **Ingestion / EL** | Meltano, Airbyte (placeholder) | ✅ |
+| **Streaming** | Kafka, Redpanda | ✅ |
+| **Processing** | Apache Spark, Apache Flink | ✅ |
+| **AI / ML** | Qdrant (vector DB), MLflow (experiment tracking), Langfuse (LLM observability) | ✅ |
+| **CDC** | Debezium | ✅ |
+| **Data Versioning** | lakeFS | ✅ |
+| **Data Quality** | Soda Core, dbt-expectations | ✅ |
+| **Data Catalog** | OpenMetadata | ✅ |
+| **Data Lineage** | Marquez | ✅ |
+| **Data Lake** | Apache Iceberg (REST catalog) | ✅ |
+| **Notebook** | JupyterLab | ✅ |
+
+### Evaluated but not included
+
+| Category | Tool | Stars | Why not included |
+|----------|------|-------|-----------------|
+| **Semantic Layer** | Cube.dev | 19K+ | High value — recommended next addition. API-first metrics layer for BI + AI |
+| **Orchestration** | Kestra | 18K+ | YAML-first paradigm. Different from Airflow/Dagster. Good future addition |
+| **Orchestration** | Prefect | 20K+ | Redundant with Airflow + Dagster |
+| **Orchestration** | Temporal | 16K+ | Not data-specific (microservice orchestration) |
+| **Embedded OLAP** | DuckDB | 28K+ | In-process engine, not a server. Best used inside Jupyter/Spark containers |
+| **Data Quality** | Great Expectations | 10K+ | Library-based. Soda Core + dbt-expectations cover the same ground |
+| **dbt Observability** | Elementary | 2K+ | dbt package — add as dbt dependency, not a standalone service |
+| **Data Contracts** | DataContract CLI | 1.5K+ | Lightweight CLI tool. Useful for CI/CD, not a running service |
+| **Feature Store** | Feast | 5.6K+ | Niche ML use case. Add when needed |
+| **Reverse ETL** | Multiwoven | 1.6K+ | Data activation. Add when needed |
+| **Vector DB** | Milvus | 32K+ | Heavy (designed for billions of vectors). Qdrant is better for lab |
+| **Vector DB** | Weaviate | 12K+ | Graph-hybrid adds complexity. Qdrant is simpler |
+| **Catalog** | DataHub | 10K+ | Heavier than OpenMetadata (5+ containers). Redundant |
+| **Catalog** | Nessie | 1K+ | Overlaps with lakeFS at different layer (catalog vs storage) |
+| **Query Engine** | Apache DataFusion | 8K+ | Library, not standalone service. Embedded in other tools |
+| **OLAP** | StarRocks | 10K+ | No ARM64 support. Incompatible with Apple Silicon |
+| **OLAP** | Apache Druid | 14K+ | 6+ containers, complex setup. ClickHouse covers OLAP |
+| **Semantic Layer** | MetricFlow | — | Tightly coupled with dbt Cloud. Cube.dev is more versatile |
+| **Data Integration** | Apache NiFi | — | GUI-based. Meltano/Airbyte cover ingestion |
+
+### Key 2025/2026 trends
+
+1. **AI/ML Integration** — Vector databases, LLM observability, and experiment tracking are becoming core data stack components
+2. **Semantic Layer** — Cube.dev and similar tools provide consistent metric definitions across BI, AI, and embedded analytics
+3. **Data Contracts** — Formal agreements between data producers and consumers (YAML-based specs)
+4. **Declarative Orchestration** — YAML-first tools (Kestra) gaining traction alongside code-first (Airflow/Dagster)
+5. **Lakehouse Architecture** — Iceberg + object storage (MinIO/S3) replacing traditional warehouses for large-scale analytics
+6. **Data Quality as Code** — Shift-left testing with dbt-expectations, Soda, and Elementary

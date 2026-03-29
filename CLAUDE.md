@@ -61,6 +61,9 @@ make clean             # Full cleanup (including volumes)
 | `openmetadata` | OpenMetadata + Elasticsearch | ~1.5GB |
 | `iceberg` | Iceberg REST Catalog | ~512MB |
 | `jupyter` | JupyterLab | ~2GB |
+| `qdrant` | Qdrant vector database | ~2GB |
+| `mlflow` | MLflow experiment tracking + model registry | ~2GB |
+| `langfuse` | Langfuse LLM observability | ~1GB |
 | `spark` | Apache Spark (master + worker) | ~3GB |
 | `flink` | Apache Flink (jobmanager + taskmanager) | ~2GB |
 | `presto` | PrestoDB query engine | ~2GB |
@@ -90,6 +93,9 @@ make clean             # Full cleanup (including volumes)
 | OpenMetadata | 8585 | — |
 | Iceberg REST | 8181 | — |
 | Jupyter | 8888 | token: datastack |
+| Qdrant | 6333 | — |
+| MLflow | 5005 | — |
+| Langfuse | 3002 | (setup wizard) |
 | Spark Master UI | 8180 | — |
 | Flink Dashboard | 8083 | — |
 | PrestoDB | 8084 | — |
