@@ -7,7 +7,7 @@ services:
       - "127.0.0.1:${LAKEFS_PORT:-8001}:8000"
     environment:
       LAKEFS_DATABASE_TYPE: postgres
-      LAKEFS_DATABASE_POSTGRES_CONNECTION_STRING: postgres://${POSTGRES_USER:-admin}:${POSTGRES_PASSWORD:-admin}@ds-postgres:5432/admin?search_path=lakefs&sslmode=disable
+      LAKEFS_DATABASE_POSTGRES_CONNECTION_STRING: postgres://${POSTGRES_USER:-admin}:${POSTGRES_PASSWORD:-admin}@ds-postgres:5432/admin?sslmode=disable
       LAKEFS_BLOCKSTORE_TYPE: s3
       LAKEFS_BLOCKSTORE_S3_ENDPOINT: http://ds-minio:9000
       LAKEFS_BLOCKSTORE_S3_FORCE_PATH_STYLE: "true"

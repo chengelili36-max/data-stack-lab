@@ -1,6 +1,8 @@
 services:
   sqlmesh:
-    image: tobikodata/sqlmesh:0.142.1
+    build:
+      context: .
+      dockerfile: Dockerfile
     container_name: ds-sqlmesh
     profiles: [sqlmesh]
     ports:

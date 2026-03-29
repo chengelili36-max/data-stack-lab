@@ -1,6 +1,7 @@
 services:
   starrocks-fe:
     image: starrocks/fe-ubuntu:3.3-latest
+    platform: linux/amd64
     container_name: ds-starrocks-fe
     profiles: [starrocks]
     ports:
@@ -24,6 +25,7 @@ services:
 
   starrocks-be:
     image: starrocks/be-ubuntu:3.3-latest
+    platform: linux/amd64
     container_name: ds-starrocks-be
     profiles: [starrocks]
     environment:
