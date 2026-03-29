@@ -1,6 +1,6 @@
 # Data Stack Lab
 
-Docker 기반 Modern Data Stack 실험 환경. 14개 데이터 도구를 독립적으로 또는 조합하여 실행할 수 있다.
+Docker-based Modern Data Stack experimentation environment. Run 14 data tools independently or in combination.
 
 ## Architecture
 
@@ -9,9 +9,9 @@ Docker 기반 Modern Data Stack 실험 환경. 14개 데이터 도구를 독립�
 │                        compose.yaml                         │
 │                     (include + profiles)                    │
 ├─────────┬───────────────────────────────────────────────────┤
-│  infra/ │  PostgreSQL · Redis · MinIO (항상 기동)           │
+│  infra/ │  PostgreSQL · Redis · MinIO (always running)      │
 ├─────────┼───────────────────────────────────────────────────┤
-│ stacks/ │  각 도구별 compose.yaml (profile로 선택적 기동)   │
+│ stacks/ │  Per-tool compose.yaml (selective via profiles)   │
 │         │  orchestration/ airflow, dagster                  │
 │         │  transformation/ dbt                              │
 │         │  warehouse/ clickhouse, trino                     │
@@ -22,30 +22,30 @@ Docker 기반 Modern Data Stack 실험 환경. 14개 데이터 도구를 독립�
 │         │  storage/ iceberg                                 │
 │         │  notebook/ jupyter                                │
 ├─────────┼───────────────────────────────────────────────────┤
-│ recipes/│  조합 프리셋 (.env 파일)                          │
+│ recipes/│  Combination presets (.env files)                  │
 └─────────┴───────────────────────────────────────────────────┘
 ```
 
 ## Quick Start
 
 ```bash
-# 인프라만 (PostgreSQL + Redis + MinIO)
+# Infrastructure only (PostgreSQL + Redis + MinIO)
 docker compose up -d
 
-# 레시피 사용
+# Use a recipe
 docker compose --env-file recipes/basic-analytics.env up -d
 
-# 선택적 프로필
+# Selective profiles
 docker compose --profile dagster --profile metabase up -d
 
-# 전체
+# Everything
 docker compose --profile "*" up -d
 
-# 종료
+# Shut down
 docker compose --profile "*" down
 ```
 
-## Scenarios (검증 완료)
+## Scenarios (Verified)
 
 ### 1. Batch Analytics — dbt + PostgreSQL + Metabase
 
@@ -54,7 +54,7 @@ make basic-analytics
 docker compose exec dbt dbt seed && dbt run && dbt test
 ```
 
-E-commerce 샘플 데이터(고객 25명, 주문 50건, 상품 20개)로 ELT 파이프라인 구현.
+ELT pipeline with e-commerce sample data (25 customers, 50 orders, 20 products).
 
 | Layer | Models | Type |
 |-------|--------|------|
@@ -62,8 +62,8 @@ E-commerce 샘플 데이터(고객 25명, 주문 50건, 상품 20개)로 ELT 파
 | `stg.*` | stg_customers, stg_orders, stg_order_items, stg_products | view |
 | `marts.*` | fct_orders, dim_customers, mart_revenue_daily, mart_top_products | table |
 
-- **24개 dbt 테스트** 전부 PASS (unique, not_null, relationships, accepted_values)
-- Metabase(:3030)에서 SQL Lab + 차트 생성 확인
+- **24 dbt tests** all PASS (unique, not_null, relationships, accepted_values)
+- Metabase(:3030) SQL Lab + chart creation verified
 
 ### 2. Streaming Pipeline — Kafka + ClickHouse + Superset
 
@@ -71,17 +71,17 @@ E-commerce 샘플 데이터(고객 25명, 주문 50건, 상품 20개)로 ELT 파
 make streaming-pipeline
 ```
 
-가짜 클릭스트림 이벤트(5 events/sec)가 실시간으로 흐르는 파이프라인.
+Real-time pipeline with fake clickstream events (5 events/sec).
 
 ```
-Python Producer → Kafka (clickstream-events 토픽)
-                    → ClickHouse Kafka Engine (실시간 소비)
-                       → MaterializedView → MergeTree (영구 저장)
-                          → clickstream_hourly (집계 뷰)
+Python Producer → Kafka (clickstream-events topic)
+                    → ClickHouse Kafka Engine (real-time consumption)
+                       → MaterializedView → MergeTree (persistent storage)
+                          → clickstream_hourly (aggregation view)
 ```
 
-- Kafka UI(:8081)에서 토픽/메시지 확인
-- Superset(:8088)에서 ClickHouse SQL Lab 쿼리 확인
+- Kafka UI(:8081) topic/message inspection verified
+- Superset(:8088) ClickHouse SQL Lab query verified
 
 ### 3. Lakehouse — Iceberg + Trino + MinIO + Superset
 
@@ -89,34 +89,34 @@ Python Producer → Kafka (clickstream-events 토픽)
 docker compose --profile iceberg --profile trino up -d
 ```
 
-PostgreSQL marts 데이터를 Trino CTAS로 Iceberg 테이블에 저장. Parquet 파일이 MinIO `warehouse` 버킷에 저장됨.
+Stores PostgreSQL mart data into Iceberg tables via Trino CTAS. Parquet files are saved in the MinIO `warehouse` bucket.
 
 ```sql
--- Trino에서 실행
+-- Run in Trino
 CREATE TABLE iceberg.analytics.customers AS
 SELECT * FROM postgresql.marts.dim_customers;
 ```
 
 - Trino(:8090) → Iceberg REST catalog → MinIO(S3)
-- Superset(:8088)에서 `trino://trino@ds-trino:8080/iceberg` 연결 확인
-- Cross-catalog 쿼리: Trino에서 PostgreSQL + Iceberg 동시 JOIN 가능
+- Superset(:8088) connection via `trino://trino@ds-trino:8080/iceberg` verified
+- Cross-catalog queries: Trino can JOIN PostgreSQL + Iceberg simultaneously
 
-### 4. Jupyter Notebooks — 대화형 분석
+### 4. Jupyter Notebooks — Interactive Analysis
 
 ```bash
 docker compose --profile jupyter up -d
 # http://localhost:8888 (token: datastack)
 ```
 
-3개 시나리오별 예제 노트북 포함:
+Includes 3 example notebooks per scenario:
 
-| Notebook | 데이터 소스 | 내용 |
-|----------|-----------|------|
-| `01-batch-analytics.ipynb` | PostgreSQL | dbt marts 쿼리, 매출 추이, Top 고객, 상품별 매출 |
-| `02-streaming-analytics.ipynb` | ClickHouse | 클릭스트림 분석, 디바이스/국가별 트래픽, 인기 페이지 |
-| `03-lakehouse-query.ipynb` | Trino/Iceberg | Iceberg 테이블 쿼리, Cross-catalog JOIN (PG + Iceberg) |
+| Notebook | Data Source | Contents |
+|----------|-----------|----------|
+| `01-batch-analytics.ipynb` | PostgreSQL | dbt marts queries, revenue trends, top customers, product sales |
+| `02-streaming-analytics.ipynb` | ClickHouse | Clickstream analysis, device/country traffic, popular pages |
+| `03-lakehouse-query.ipynb` | Trino/Iceberg | Iceberg table queries, cross-catalog JOIN (PG + Iceberg) |
 
-커스텀 Dockerfile에 warehouse 드라이버 포함: `psycopg2`, `clickhouse-connect`, `trino`, `sqlalchemy`
+Custom Dockerfile with warehouse drivers: `psycopg2`, `clickhouse-connect`, `trino`, `sqlalchemy`
 
 ### 5. Dagster-dbt Orchestration
 
@@ -125,30 +125,30 @@ docker compose --profile dagster up -d
 # http://localhost:3000
 ```
 
-dbt 모델을 Dagster asset으로 관리. `dagster-dbt` 라이브러리로 통합.
+Manages dbt models as Dagster assets via `dagster-dbt` integration.
 
 ```
-dagster-code (gRPC:4000) → dbt project 마운트
-dagster-webserver (:3000) → UI에서 asset materialization
-dagster-daemon → 스케줄/센서 실행
+dagster-code (gRPC:4000) → dbt project mount
+dagster-webserver (:3000) → asset materialization UI
+dagster-daemon → schedule/sensor execution
 ```
 
-- `@dbt_assets` 데코레이터로 dbt 모델 자동 탐색
-- PostgreSQL 백엔드 (run/event/schedule storage)
+- `@dbt_assets` decorator for automatic dbt model discovery
+- PostgreSQL backend (run/event/schedule storage)
 
 ## Make Commands
 
 ```bash
-make help              # 사용 가능한 명령어 목록
-make infra             # 인프라만 시작
+make help              # List available commands
+make infra             # Start infrastructure only
 make basic-analytics   # Dagster + dbt + Metabase
 make streaming-pipeline # Kafka + ClickHouse + Superset
 make lakehouse         # Meltano + dbt + Iceberg + Trino + Superset
-make ps                # 실행 중인 컨테이너
-make ports             # 포트 맵
-make logs SVC=<name>   # 로그 확인
-make psql              # PostgreSQL 접속
-make clean             # 전체 정리 (볼륨 포함)
+make ps                # Running containers
+make ports             # Port map
+make logs SVC=<name>   # View logs
+make psql              # Connect to PostgreSQL
+make clean             # Full cleanup (including volumes)
 ```
 
 ## Available Profiles
