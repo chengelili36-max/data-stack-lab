@@ -1,0 +1,38 @@
+version: 2
+
+models:
+  - name: fct_orders
+    description: Order fact table with item counts and totals
+    columns:
+      - name: order_id
+        description: Primary key
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_customers
+    description: Customer dimension with lifetime metrics
+    columns:
+      - name: customer_id
+        description: Primary key
+        tests:
+          - unique
+          - not_null
+
+  - name: mart_revenue_daily
+    description: Daily revenue summary
+    columns:
+      - name: date_day
+        description: Date
+        tests:
+          - unique
+          - not_null
+
+  - name: mart_top_products
+    description: Product performance metrics
+    columns:
+      - name: product_id
+        description: Primary key
+        tests:
+          - unique
+          - not_null

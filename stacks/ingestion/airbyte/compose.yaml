@@ -1,0 +1,25 @@
+# Airbyte is complex (5+ containers) and resource-heavy (4GB+ RAM).
+# It is recommended to use Airbyte's official docker-compose instead of embedding here.
+#
+# Quick start:
+#   git clone https://github.com/airbytehq/airbyte.git /tmp/airbyte
+#   cd /tmp/airbyte && docker compose up
+#
+# Or use abctl (Airbyte CLI):
+#   curl -LsfS https://get.airbyte.com | bash
+#   abctl local install
+#
+# This file provides a minimal placeholder that connects to the shared network.
+# For full Airbyte setup, refer to: https://docs.airbyte.com/deploying-airbyte/docker-compose
+
+services:
+  airbyte-placeholder:
+    image: alpine:3
+    container_name: ds-airbyte-info
+    profiles: [airbyte]
+    entrypoint: >
+      sh -c "echo '⚠️  Airbyte requires its own docker-compose setup (4GB+ RAM).' &&
+             echo 'Run: abctl local install' &&
+             echo 'Or: git clone https://github.com/airbytehq/airbyte.git && cd airbyte && docker compose up' &&
+             sleep 5"
+    restart: "no"

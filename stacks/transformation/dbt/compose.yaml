@@ -1,0 +1,22 @@
+services:
+  dbt:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ds-dbt
+    profiles: [dbt]
+    environment:
+      DBT_PROFILES_DIR: /root/.dbt
+    volumes:
+      - ./project:/usr/app
+      - ./profiles.yml:/root/.dbt/profiles.yml
+    working_dir: /usr/app
+    entrypoint: ["tail", "-f", "/dev/null"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    restart: unless-stopped

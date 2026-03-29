@@ -1,0 +1,54 @@
+services:
+  openmetadata-elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.15.0
+    container_name: ds-openmetadata-es
+    profiles: [openmetadata]
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: "-Xms256m -Xmx256m"
+    volumes:
+      - openmetadata_es_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:9200/_cluster/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    restart: unless-stopped
+
+  openmetadata-server:
+    image: openmetadata/server:latest
+    container_name: ds-openmetadata
+    profiles: [openmetadata]
+    ports:
+      - "127.0.0.1:${OPENMETADATA_PORT:-8585}:8585"
+    environment:
+      OPENMETADATA_CLUSTER_NAME: openmetadata
+      DB_DRIVER_CLASS: org.postgresql.Driver
+      DB_SCHEME: postgresql
+      DB_HOST: ds-postgres
+      DB_PORT: 5432
+      OM_DATABASE: openmetadata
+      DB_USER: ${POSTGRES_USER:-admin}
+      DB_USER_PASSWORD: ${POSTGRES_PASSWORD:-admin}
+      ELASTICSEARCH_HOST: ds-openmetadata-es
+      ELASTICSEARCH_PORT: 9200
+      ELASTICSEARCH_SCHEME: http
+    depends_on:
+      postgres:
+        condition: service_healthy
+      openmetadata-elasticsearch:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+    restart: unless-stopped
+
+volumes:
+  openmetadata_es_data:

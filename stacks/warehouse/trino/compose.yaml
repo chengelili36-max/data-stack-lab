@@ -1,0 +1,20 @@
+services:
+  trino:
+    image: trinodb/trino:latest
+    container_name: ds-trino
+    profiles: [trino]
+    ports:
+      - "127.0.0.1:${TRINO_PORT:-8090}:8080"
+    volumes:
+      - ./catalog:/etc/trino/catalog
+    healthcheck:
+      test: ["CMD", "trino", "--execute", "SELECT 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+    restart: unless-stopped

@@ -1,0 +1,52 @@
+# Environment overrides
+.env.local
+.env.*.local
+
+# Secrets
+secrets/
+
+# Docker volumes (if accidentally bind-mounted)
+data/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# dbt
+stacks/transformation/dbt/project/target/
+stacks/transformation/dbt/project/dbt_packages/
+stacks/transformation/dbt/project/logs/
+
+# Meltano
+stacks/ingestion/meltano/project/.meltano/
+
+# Jupyter
+stacks/notebook/jupyter/notebooks/.ipynb_checkpoints/
+
+# Airflow
+stacks/orchestration/airflow/dags/__pycache__/
+stacks/orchestration/airflow/logs/
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# Playwright MCP cache
+.playwright-mcp/
+
+# Screenshots (generated during testing)
+screenshots/
+
+# MCP config (local)
+.mcp.json

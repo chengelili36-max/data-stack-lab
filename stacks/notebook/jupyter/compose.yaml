@@ -1,0 +1,22 @@
+services:
+  jupyter:
+    image: jupyter/datascience-notebook:latest
+    container_name: ds-jupyter
+    profiles: [jupyter]
+    ports:
+      - "127.0.0.1:${JUPYTER_PORT:-8888}:8888"
+    environment:
+      JUPYTER_TOKEN: ${JUPYTER_TOKEN:-datastack}
+      GRANT_SUDO: "yes"
+    user: root
+    volumes:
+      - ./notebooks:/home/jovyan/work
+      - jupyter_data:/home/jovyan/.local
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+    restart: unless-stopped
+
+volumes:
+  jupyter_data:

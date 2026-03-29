@@ -1,0 +1,27 @@
+name: datastack_analytics
+version: '1.0.0'
+config-version: 2
+
+profile: default
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+
+clean-targets:
+  - target
+  - dbt_packages
+
+seeds:
+  datastack_analytics:
+    +schema: raw
+
+models:
+  datastack_analytics:
+    staging:
+      +schema: stg
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table

@@ -1,0 +1,62 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(docker compose *)",
+      "Bash(docker ps *)",
+      "Bash(docker logs *)",
+      "Bash(docker exec *)",
+      "Bash(docker network *)",
+      "Bash(docker volume *)",
+      "Bash(docker stats *)",
+      "Bash(make *)",
+      "Bash(git *)"
+    ],
+    "deny": [
+      "Bash(docker system prune *)",
+      "Write(.env.local)",
+      "Write(**/secrets/**)"
+    ]
+  },
+  "env": {
+    "COMPOSE_PROJECT_NAME": "data-stack-lab",
+    "DOCKER_BUILDKIT": "1"
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "docker ps > /dev/null 2>&1 && echo 'Docker is running' || echo 'WARNING: Docker daemon is not running' >&2"
+          }
+        ]
+      }
+    ]
+  },
+  "enabledPlugins": {
+    "data-engineering@claude-plugins-official": true,
+    "atlan@claude-plugins-official": true,
+    "github@claude-plugins-official": true,
+    "commit-commands@claude-plugins-official": true,
+    "claude-code-setup@claude-plugins-official": true,
+    "security-guidance@claude-plugins-official": true,
+    "code-review@claude-plugins-official": true,
+    "pyright-lsp@claude-plugins-official": true,
+    "hookify@claude-plugins-official": true,
+    "claude-md-management@claude-plugins-official": true
+  },
+  "extraKnownMarketplaces": {
+    "docker-plugins": {
+      "source": {
+        "source": "github",
+        "repo": "docker/claude-plugins"
+      }
+    },
+    "data-engineering-skills": {
+      "source": {
+        "source": "github",
+        "repo": "dtsong/data-engineering-skills"
+      }
+    }
+  }
+}

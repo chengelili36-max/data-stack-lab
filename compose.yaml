@@ -1,0 +1,42 @@
+# Data Stack Lab - Single entry point
+# Usage:
+#   docker compose up -d                                    # infra only
+#   docker compose --profile dagster --profile metabase up -d  # selective
+#   docker compose --profile "*" up -d                      # everything
+#   docker compose --env-file recipes/basic-analytics.env up -d  # recipe
+
+include:
+  # Shared infrastructure (always starts)
+  - path: infra/compose.yaml
+
+  # Orchestration
+  - path: stacks/orchestration/airflow/compose.yaml
+  - path: stacks/orchestration/dagster/compose.yaml
+
+  # Transformation
+  - path: stacks/transformation/dbt/compose.yaml
+
+  # Warehouse / OLAP
+  - path: stacks/warehouse/clickhouse/compose.yaml
+  - path: stacks/warehouse/trino/compose.yaml
+
+  # Visualization / BI
+  - path: stacks/visualization/metabase/compose.yaml
+  - path: stacks/visualization/superset/compose.yaml
+
+  # Ingestion / EL
+  - path: stacks/ingestion/airbyte/compose.yaml
+  - path: stacks/ingestion/meltano/compose.yaml
+
+  # Streaming
+  - path: stacks/streaming/kafka/compose.yaml
+  - path: stacks/streaming/redpanda/compose.yaml
+
+  # Data Catalog
+  - path: stacks/catalog/openmetadata/compose.yaml
+
+  # Data Lake / Storage
+  - path: stacks/storage/iceberg/compose.yaml
+
+  # Notebook
+  - path: stacks/notebook/jupyter/compose.yaml
