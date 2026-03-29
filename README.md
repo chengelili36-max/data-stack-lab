@@ -62,7 +62,8 @@ ELT pipeline with e-commerce sample data (25 customers, 50 orders, 20 products).
 | `stg.*` | stg_customers, stg_orders, stg_order_items, stg_products | view |
 | `marts.*` | fct_orders, dim_customers, mart_revenue_daily, mart_top_products | table |
 
-- **24 dbt tests** all PASS (unique, not_null, relationships, accepted_values)
+- **29 dbt tests** all PASS (unique, not_null, relationships, accepted_values + dbt-expectations)
+- Data quality tests via `dbt-expectations`: email regex, price range, row count, amount bounds
 - Metabase(:3030) SQL Lab + chart creation verified
 
 ### 2. Streaming Pipeline — Kafka + ClickHouse + Superset
@@ -133,8 +134,22 @@ dagster-webserver (:3000) → asset materialization UI
 dagster-daemon → schedule/sensor execution
 ```
 
-- `@dbt_assets` decorator for automatic dbt model discovery
+- `@dbt_assets` decorator for automatic dbt model discovery (12 assets: 4 seeds + 4 staging + 4 marts)
 - PostgreSQL backend (run/event/schedule storage)
+
+### 6. OpenMetadata — Data Catalog
+
+```bash
+docker compose --profile openmetadata up -d
+# http://localhost:8585 (admin / admin)
+```
+
+Centralized metadata store for data discovery, lineage, and governance.
+
+- Automatic DB migration via `openmetadata-migrate` init service
+- Elasticsearch backend for search/indexing
+- PostgreSQL metadata storage
+- Connectors available for PostgreSQL, ClickHouse, Trino, Kafka, and more
 
 ## Make Commands
 
@@ -226,7 +241,7 @@ data-stack-lab/
 │   │   ├── kafka/compose.yaml + producer/ (Dockerfile, producer.py)
 │   │   └── redpanda/compose.yaml
 │   ├── catalog/
-│   │   └── openmetadata/compose.yaml
+│   │   └── openmetadata/compose.yaml  # server + elasticsearch + migrate init
 │   ├── storage/
 │   │   └── iceberg/compose.yaml
 │   └── notebook/
