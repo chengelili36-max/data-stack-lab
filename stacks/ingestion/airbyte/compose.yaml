@@ -22,4 +22,8 @@ services:
              echo 'Run: abctl local install' &&
              echo 'Or: git clone https://github.com/airbytehq/airbyte.git && cd airbyte && docker compose up' &&
              sleep 5"
+    deploy:
+      resources:
+        limits:
+          memory: 128M
     restart: "no"

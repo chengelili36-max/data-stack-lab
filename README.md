@@ -1,6 +1,27 @@
 # Data Stack Lab
 
-Docker-based Modern Data Stack experimentation environment. Run 26+ data tools independently or in combination across 15 categories.
+A self-contained, Docker-based **Modern Data Stack** sandbox for learning, experimenting, and prototyping data pipelines on a local machine.
+
+Spin up any combination of 26+ open-source data tools — from batch ELT and real-time streaming to lakehouse analytics and AI/ML — with a single `docker compose` command. Every tool is isolated behind a Docker Compose **profile**, so you only run what you need.
+
+### What you can do
+
+- Build **batch ELT pipelines** with dbt, Dagster, and Metabase
+- Run **real-time streaming** with Kafka, ClickHouse, and Superset
+- Set up a **lakehouse** with Iceberg, Trino, and MinIO (Parquet on S3)
+- Track **ML experiments** with MLflow and monitor LLMs with Langfuse
+- Perform **CDC** from PostgreSQL to Kafka via Debezium
+- Compare **query engines** (Trino vs PrestoDB) on the same data
+- Explore **data lineage** with Marquez and catalog data with OpenMetadata
+- Run ad-hoc analysis in **Jupyter** notebooks connected to all data sources
+
+### Design principles
+
+- **Modular**: each tool is a standalone compose file — add or remove tools without affecting others
+- **Lightweight**: shared PostgreSQL, Redis, and MinIO infrastructure — no per-tool database bloat
+- **Reproducible**: all image versions pinned, memory limits set, healthchecks enforced
+- **Secure by default**: all ports bound to `127.0.0.1`, no external exposure
+- **Recipe-driven**: 8 pre-built `.env` presets for common stack combinations
 
 ## Architecture
 
