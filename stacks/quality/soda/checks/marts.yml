@@ -1,0 +1,18 @@
+
+checks for dim_customers:
+ 
+  - duplicate_count(customer_id) = 0:
+      name: No duplicate customer IDs
+
+  - missing_count(customer_id) = 0
+
+checks for fct_sales:
+  - row_count > 0
+
+  - duplicate_count(sales_id) = 0
+
+  - min(order_amount) >= 0:
+      name: Order amount cannot be negative
+
+  - max(discount_rate) <= 1.0
+  - min(discount_rate) >= 0.0

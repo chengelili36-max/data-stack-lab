@@ -1,0 +1,16 @@
+# stacks/quality/soda/checks/staging.yml
+checks for stg_customers:
+  - row_count > 0
+  - missing_count(customer_id) = 0
+
+checks for stg_orders:
+  - row_count > 0
+  - missing_count(order_id) = 0
+
+checks for stg_order_items:
+  - row_count > 0
+  - missing_count(order_item_id) = 0
+
+checks for stg_products:
+  - row_count > 0
+  - missing_count(product_id) = 0
