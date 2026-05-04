@@ -1,9 +1,18 @@
-data_source shared_postgres:
+# stacks/quality/soda/configuration.yml
+data_source stg_postgres:
   type: postgres
-  connection:
-    host: ${POSTGRES_HOST}
-    port: ${POSTGRES_PORT}
-    username: ${POSTGRES_USER}
-    password: ${POSTGRES_PASSWORD}
-  database: ${POSTGRES_DB}
-  schema: public
+  host: ds-postgres
+  port: 5432
+  username: ${POSTGRES_USER}
+  password: ${POSTGRES_PASSWORD}
+  database: admin
+  schema: stg
+
+data_source marts_postgres:
+  type: postgres
+  host: ds-postgres
+  port: 5432
+  username: ${POSTGRES_USER}
+  password: ${POSTGRES_PASSWORD}
+  database: admin
+  schema: marts

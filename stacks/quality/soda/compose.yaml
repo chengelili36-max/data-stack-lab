@@ -1,18 +1,12 @@
 services:
   soda:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    build: .
+    image: sodadata/soda-core-postgres:latest
     container_name: ds-soda
-    profiles: [soda]
+    entrypoint: ["tail", "-f", "/dev/null"] 
+    environment:
+      - POSTGRES_USER=admin
+      - POSTGRES_PASSWORD=admin
     volumes:
       - ./checks:/app/checks
-    entrypoint: ["tail", "-f", "/dev/null"]
-    depends_on:
-      postgres:
-        condition: service_healthy
-    deploy:
-      resources:
-        limits:
-          memory: 256M
-    restart: unless-stopped
+      - ./configuration.yml:/app/configuration.yml
