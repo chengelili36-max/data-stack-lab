@@ -423,3 +423,16 @@ Tools evaluated during project development. Included tools are marked with ✅, 
 4. **Declarative Orchestration** — YAML-first tools (Kestra) gaining traction alongside code-first (Airflow/Dagster)
 5. **Lakehouse Architecture** — Iceberg + object storage (MinIO/S3) replacing traditional warehouses for large-scale analytics
 6. **Data Quality as Code** — Shift-left testing with dbt-expectations, Soda, and Elementary
+
+
+
+
+
+### 🔍 Data Quality Checks (Soda)
+
+This project integrates [Soda Core](https://docs.soda.io/soda-core/overview.html) to monitor the data quality of our dbt models. You can run the scans by following these steps:
+
+1. **Start the containers**
+   Ensure the dbt and Soda configuration files are in place, then start up the relevant profiles:
+   ```bash
+   docker compose --profile dbt --profile soda up -d
